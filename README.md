@@ -29,7 +29,7 @@ Java should report version 21.
 ## 2. Clone the Repository
 
 ```bash
-git clone <BACKEND_REPOSITORY_URL>
+git clone https://github.com/ChhenG02/gamestore-spring-boot.git
 cd gamestore-spring-boot
 ```
 
