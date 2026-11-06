@@ -216,7 +216,136 @@ Run these commands from the project root.
 
 For local development, remember to load `.env` and activate the `dev` profile as described above.
 
-## 8. Stop the Database
+## 8. Development Workflow — When to Run Commands
+
+During development, you do not need to restart Spring Boot manually after every Java code change if Spring Boot DevTools and VS Code Java auto-build are enabled.
+
+### First-time project setup
+
+Run these commands after cloning the repository:
+
+```bash
+# 1. Resolve Maven dependencies
+./mvnw dependency:resolve
+
+# 2. Start PostgreSQL
+docker compose up -d
+
+# 3. Load environment variables (macOS / Linux)
+set -a
+source .env
+set +a
+
+# 4. Start Spring Boot
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+### Daily development workflow
+
+| Situation | Command / Action | When |
+|---|---|---|
+| Start working | `docker compose up -d` | When PostgreSQL is stopped |
+| Start backend | `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` | Once when starting development |
+| Modify Java code | Save the file | VS Code compiles automatically |
+| Restart application | Automatic through DevTools | After compiled classes change |
+| Check compilation | `./mvnw compile` | When checking for compilation errors |
+| Run tests | `./mvnw test` | After implementing or modifying functionality |
+| Check dependencies | `./mvnw dependency:tree` | When investigating dependency versions |
+| Stop backend | `Ctrl + C` | When finishing development |
+| Stop database | `docker compose down` | When PostgreSQL is no longer needed |
+
+### How automatic restart works
+
+The development workflow uses:
+
+- **VS Code Java Extension:** Automatically compiles changed Java files.
+- **Spring Boot DevTools:** Detects changes to compiled class files and restarts the application.
+- **Maven Wrapper:** Manages project dependencies and build commands.
+
+DevTools does not compile Java source code itself. VS Code must compile the changes first.
+
+Keep the Spring Boot terminal running while developing. You should not need to execute `spring-boot:run` after every code modification.
+
+### Important: When to restart manually
+
+Restart Spring Boot manually when:
+
+- Changing environment variables.
+- Changing application configuration that requires a restart.
+- Adding or removing Maven dependencies.
+- Changing JVM or Maven runtime settings.
+- DevTools does not detect a change.
+
+For database schema changes, create a new Flyway migration. Flyway executes pending migrations automatically on the next application startup.
+
+## 9. Managing Maven Dependencies
+
+This project uses Maven to manage Java libraries and dependencies.
+
+The `pom.xml` file is the source of truth for project dependencies. Use the Maven Wrapper (`./mvnw`) instead of requiring a globally installed Maven version.
+
+### Resolve dependencies
+
+Download and resolve dependencies declared in `pom.xml`:
+
+```bash
+./mvnw dependency:resolve
+```
+
+Use this after cloning the project or when dependencies have changed.
+
+### Add a new dependency
+
+1. Find the dependency in [Maven Central](https://central.sonatype.com/).
+2. Copy its Maven dependency declaration.
+3. Add it inside the `<dependencies>` section of `pom.xml`.
+4. Resolve the dependency:
+
+```bash
+./mvnw dependency:resolve
+```
+
+5. Reload the Maven project in VS Code if necessary.
+6. Restart Spring Boot.
+
+Example:
+
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+```
+
+### Useful dependency commands
+
+| Command | Description |
+|---|---|
+| `./mvnw dependency:resolve` | Resolve project dependencies |
+| `./mvnw dependency:tree` | Display dependency hierarchy |
+| `./mvnw dependency:analyze` | Analyze used and unused dependencies |
+| `./mvnw help:effective-pom` | Display the effective Maven configuration |
+
+### Update dependencies
+
+To check for available dependency updates, use:
+
+```bash
+./mvnw versions:display-dependency-updates
+```
+
+Do not update dependencies blindly. Check compatibility with the current Spring Boot and Java versions before changing versions.
+
+### Important notes
+
+- Keep dependencies declared in `pom.xml`.
+- Avoid manually downloading JAR files.
+- Prefer Spring Boot-managed dependency versions when possible.
+- Avoid adding multiple libraries that provide the same functionality.
+- Restart the application after changing dependencies.
+- Commit `pom.xml` and `mvnw` wrapper files to Git, but never commit credentials or private configuration files.
+
+## 10. Stop the Database
 
 Stop and remove the PostgreSQL container while preserving its named volume:
 
@@ -234,7 +363,7 @@ docker compose down -v
 
 Only use `down -v` when you intentionally want to reset the local database.
 
-## 9. Project Structure
+## 11. Project Structure
 
 The backend follows a feature-oriented package structure. The structure will grow as more business modules are implemented.
 
@@ -274,7 +403,7 @@ src/
 └── pom.xml
 ```
 
-## 10. Architecture and Development Notes
+## 12. Architecture and Development Notes
 
 - **Spring Boot** runs the application and configures its components.
 - **Spring Data JPA** provides repository abstractions for database access.
@@ -288,7 +417,7 @@ src/
 - Keep development-only seed data separate from production setup.
 - Use environment variables for credentials and environment-specific configuration.
 
-## 11. Learning Resources
+## 13. Learning Resources
 
 - [Spring Boot Documentation](https://docs.spring.io/spring-boot/)
 - [Spring Data JPA Documentation](https://docs.spring.io/spring-data/jpa/reference/)
