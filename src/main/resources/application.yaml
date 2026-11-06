@@ -1,4 +1,3 @@
-
 spring:
   application:
     name: gamestore-spring-boot
@@ -23,6 +22,10 @@ spring:
 
 server:
   port: 8080
+
+jwt:
+  private-key: classpath:certs/private.pem
+  public-key: classpath:certs/public.pem
 
 management:
   endpoints:

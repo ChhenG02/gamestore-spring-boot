@@ -35,3 +35,6 @@ build/
 .env
 .env.*
 !.env.example
+
+src/main/resources/certs/private.pem
+src/main/resources/certs/public.pem

@@ -1,4 +1,3 @@
-
 package com.gamestore.config;
 
 import com.gamestore.users.entity.*;
@@ -9,7 +8,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 @Profile("dev")
@@ -18,6 +17,7 @@ public class DevDataSeeder {
     @Bean
     CommandLineRunner seedAdmin(
         UserRepository userRepository,
+        PasswordEncoder passwordEncoder,
         @Value("${SEED_ADMIN_PASSWORD}") String password
     ) {
         return args -> {
@@ -29,13 +29,10 @@ public class DevDataSeeder {
                 return;
             }
 
-            BCryptPasswordEncoder encoder =
-                new BCryptPasswordEncoder();
-
             User admin = new User(
                 "GameStore Admin",
                 email,
-                encoder.encode(password),
+                passwordEncoder.encode(password),
                 UserRole.ADMIN,
                 UserStatus.ACTIVE
             );
