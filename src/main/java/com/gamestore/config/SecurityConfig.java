@@ -23,6 +23,12 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+
 @Configuration
 public class SecurityConfig {
 
@@ -68,10 +74,7 @@ public class SecurityConfig {
             "Accept"
         ));
 
-        // Allow browser credentials when needed
         configuration.setAllowCredentials(true);
-
-        // Cache preflight responses for one hour
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source =
@@ -105,14 +108,36 @@ public class SecurityConfig {
             )
 
             // Authorization rules
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/v1/auth/login"
-                ).permitAll()
+        .authorizeHttpRequests(auth -> auth
 
-                .anyRequest().authenticated()
-            )
+            // Public login
+            .requestMatchers(
+                HttpMethod.POST,
+                "/api/v1/auth/login"
+            ).permitAll()
+
+            // Public Actuator endpoints (development only)
+            .requestMatchers(
+                "/actuator/health",
+                "/actuator/info",
+                "/actuator/mappings"
+            ).permitAll()
+
+            // Categories: ADMIN only
+            .requestMatchers(
+                "/api/v1/categories",
+                "/api/v1/categories/**"
+            ).hasRole("ADMIN")
+
+            // Products: ADMIN only
+            .requestMatchers(
+                "/api/v1/products",
+                "/api/v1/products/**"
+            ).hasRole("ADMIN")
+
+            // All other endpoints require authentication
+            .anyRequest().authenticated()
+        )
 
             // Handle authentication and authorization errors
             .exceptionHandling(exception -> exception
@@ -148,9 +173,29 @@ public class SecurityConfig {
 
             // Enable JWT Bearer token authentication
             .oauth2ResourceServer(oauth2 -> oauth2
-                .jwt(Customizer.withDefaults())
+                .jwt(jwt -> jwt
+                    .jwtAuthenticationConverter(jwtAuthenticationConverter())
+                )
             );
 
-        return http.build();
+            return http.build();
+    }
+
+    @Bean
+    public Converter<Jwt, ? extends AbstractAuthenticationToken>
+            jwtAuthenticationConverter() {
+
+        JwtGrantedAuthoritiesConverter authoritiesConverter =
+                new JwtGrantedAuthoritiesConverter();
+
+        authoritiesConverter.setAuthoritiesClaimName("roles");
+        authoritiesConverter.setAuthorityPrefix("ROLE_");
+
+        JwtAuthenticationConverter converter =
+                new JwtAuthenticationConverter();
+
+        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+
+        return converter;
     }
 }
