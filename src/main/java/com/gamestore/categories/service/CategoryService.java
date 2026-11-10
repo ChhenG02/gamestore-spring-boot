@@ -6,13 +6,14 @@ import com.gamestore.categories.dto.UpdateCategoryStatusRequest;
 import com.gamestore.categories.entity.Category;
 import com.gamestore.categories.entity.CategoryStatus;
 import com.gamestore.categories.repository.CategoryRepository;
+import com.gamestore.common.exception.ConflictException;
+import com.gamestore.common.exception.DuplicateResourceException;
+import com.gamestore.common.exception.ResourceNotFoundException;
 
 import jakarta.transaction.Transactional;
 
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -60,8 +61,7 @@ public class CategoryService {
         String normalizedName = request.name().trim();
 
         if (categoryRepository.existsByNameIgnoreCase(normalizedName)) {
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
+            throw new DuplicateResourceException(
                 "A category with this name already exists"
             );
         }
@@ -93,8 +93,7 @@ public class CategoryService {
             .isPresent();
 
         if (nameExists) {
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
+            throw new DuplicateResourceException(
                 "A category with this name already exists"
             );
         }
@@ -119,8 +118,7 @@ public class CategoryService {
         Category category = findCategoryOrThrow(id);
 
         if (category.getStatus() == request.status()) {
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
+            throw new ConflictException(
                 "Category is already " + request.status().name().toLowerCase() + "."
             );
         }
@@ -142,8 +140,7 @@ public class CategoryService {
             categoryRepository.countProductsByCategoryId(id);
 
         if (productsCount > 0) {
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
+            throw new ConflictException(
                 "Cannot delete a category that contains products. Deactivate it instead."
             );
         }
@@ -158,8 +155,7 @@ public class CategoryService {
     private Category findCategoryOrThrow(UUID id) {
 
         return categoryRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
+            .orElseThrow(() -> new ResourceNotFoundException(
                 "Category not found"
             ));
     }

@@ -8,12 +8,13 @@
 |---|---|---|
 | Persist users | Implemented | `users` table and JPA entity |
 | List all users | Implemented | `GET /api/v1/users` returns `id`, `fullName`, `email`, `role`, `status`, and `createdAt` |
+| Deactivate user | Implemented | `DELETE /api/v1/users/{id}` returns HTTP 200 with a success message |
 | Find by email / test existence | Implemented internally | Repository methods used by future use cases and development seeding |
 | Seed first administrator | Implemented for `dev` only | Idempotent by email; password is BCrypt-hashed |
 
 ## Not implemented
 
-- Create, update, deactivate, reactivate, or delete users
+- Create, update, reactivate, or permanently delete users
 - Authentication and password changes/reset
 - Pagination, filtering, sorting, and deterministic list ordering
 - Authentication and role enforcement for the list endpoint
