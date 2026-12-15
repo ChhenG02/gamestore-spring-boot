@@ -130,16 +130,38 @@ public class SecurityConfig {
                 "/actuator/mappings"
             ).permitAll()
 
-            // Categories: ADMIN only
+            // Categories: ADMIN & CASHIER can read, ADMIN only for writes
+            .requestMatchers(
+                HttpMethod.GET,
+                "/api/v1/categories",
+                "/api/v1/categories/**"
+            ).hasAnyRole("ADMIN", "CASHIER")
             .requestMatchers(
                 "/api/v1/categories",
                 "/api/v1/categories/**"
             ).hasRole("ADMIN")
 
-            // Products: ADMIN only
+            // Products: ADMIN & CASHIER can read, ADMIN only for writes
+            .requestMatchers(
+                HttpMethod.GET,
+                "/api/v1/products",
+                "/api/v1/products/**"
+            ).hasAnyRole("ADMIN", "CASHIER")
             .requestMatchers(
                 "/api/v1/products",
                 "/api/v1/products/**"
+            ).hasRole("ADMIN")
+
+            // Sales / POS: ADMIN & CASHIER
+            .requestMatchers(
+                "/api/v1/sales",
+                "/api/v1/sales/**"
+            ).hasAnyRole("ADMIN", "CASHIER")
+
+            // Dashboard: ADMIN only
+            .requestMatchers(
+                "/api/v1/dashboard",
+                "/api/v1/dashboard/**"
             ).hasRole("ADMIN")
 
             // Users: ADMIN only
